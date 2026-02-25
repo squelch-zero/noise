@@ -5,6 +5,43 @@
  */
 export const GLYPHS = '╌╍═─│┃░▒▓╳╱╲◆◇○●∙·'
 
+/**
+ * Expand a Unicode range into a string of characters.
+ *
+ * `range(0x2500, 0x257F)` → all 128 box-drawing characters.
+ * Both endpoints are inclusive.
+ */
+export function range(start: number, end: number): string {
+  let result = ''
+  for (let i = start; i <= end; i++) {
+    result += String.fromCodePoint(i)
+  }
+  return result
+}
+
+/**
+ * Combine multiple Unicode ranges into a single glyph string.
+ *
+ * ```ts
+ * pool([0x2500, 0x257F], [0x2580, 0x259F])
+ * ```
+ */
+export function pool(...ranges: [number, number][]): string {
+  return ranges.map(([s, e]) => range(s, e)).join('')
+}
+
+/** Box Drawing — U+2500–U+257F. Lines, corners, junctions. Structural. */
+export const GLYPHS_BOX = range(0x2500, 0x257F)
+
+/** Block Elements — U+2580–U+259F. Half blocks, quadrants, shades. Dense. */
+export const GLYPHS_BLOCK = range(0x2580, 0x259F)
+
+/** Braille Patterns — U+2800–U+28FF. 256 dot patterns. Fine texture. */
+export const GLYPHS_BRAILLE = range(0x2800, 0x28FF)
+
+/** Geometric Shapes — U+25A0–U+25FF. Circles, triangles, squares, stars. */
+export const GLYPHS_GEOMETRIC = range(0x25A0, 0x25FF)
+
 /** Return a random glyph from the set. */
 export function glyph(set: string = GLYPHS): string {
   return set[Math.floor(Math.random() * set.length)]

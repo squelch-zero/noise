@@ -87,13 +87,49 @@ All transforms share these guarantees:
 - **Length preserved.** Output is always the same length as input.
 - **No dependencies.** Just functions and a curated glyph set.
 
-## Custom glyphs
+## Glyph pools
 
-Every function accepts an optional `glyphs` parameter to use your own character set.
+Every function accepts an optional `glyphs` parameter — a string where each character is a possible noise replacement.
+
+### Presets
 
 ```js
+import { GLYPHS, GLYPHS_BOX, GLYPHS_BLOCK, GLYPHS_BRAILLE, GLYPHS_GEOMETRIC } from '@squelch-zero/noise'
+```
+
+| Pool | Range | Size | Feel |
+|------|-------|------|------|
+| `GLYPHS` | curated | 18 | Material degradation — uniform weight, noise reads as texture |
+| `GLYPHS_BOX` | U+2500–257F | 128 | Structural — broken diagrams, garbled protocols |
+| `GLYPHS_BLOCK` | U+2580–259F | 32 | Dense — redaction, censorship, heavy occlusion |
+| `GLYPHS_BRAILLE` | U+2800–28FF | 256 | Fine — fading transmission, dust, barely-there |
+| `GLYPHS_GEOMETRIC` | U+25A0–25FF | 96 | Symbolic — chaotic, diagrammatic |
+
+### Building your own
+
+```js
+import { range, pool } from '@squelch-zero/noise'
+
+// Expand a Unicode range (inclusive)
+range(0x2500, 0x257F)  // → all 128 box-drawing characters
+
+// Combine multiple ranges
+pool([0x2500, 0x257F], [0x2580, 0x259F])  // → box-drawing + block elements
+
+// Or just pass a string
 noise('hello', 0.3, '█▄▀▌▐')
 ```
+
+### Curated vs. range-based
+
+The choice of pool determines the **relationship** between signal and noise:
+
+- **Curated pools** (hand-picked characters of similar visual weight) produce uniform texture. Noise recedes into the background. Signal pops out. Reads as *wear* or *degradation*.
+- **Range-based pools** (all characters in a Unicode block) have high variance in visual weight. Noise competes with signal for attention. Reads as *corruption* or *garble*.
+- **Light pools** (sparse braille, thin lines) create dust — signal dominates, noise barely registers.
+- **Heavy pools** (full blocks, double lines) create censorship — noise buries signal.
+
+Weight consistency is the variable. Not "which characters" but "how similar are they to each other."
 
 ## About
 

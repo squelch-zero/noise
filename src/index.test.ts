@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { GLYPHS, glyph, noise, decay, resolve, createResolver, fill } from './index.js'
+import { GLYPHS, GLYPHS_BOX, GLYPHS_BLOCK, GLYPHS_BRAILLE, GLYPHS_GEOMETRIC, glyph, noise, decay, resolve, createResolver, fill, range, pool } from './index.js'
 
 describe('glyph', () => {
   it('returns a single character from the default set', () => {
@@ -128,6 +128,65 @@ describe('createResolver', () => {
       assert.ok(matches >= prevMatches,
         `progress ${p}: ${matches} matches < previous ${prevMatches}`)
       prevMatches = matches
+    }
+  })
+})
+
+describe('range', () => {
+  it('expands a Unicode range into characters', () => {
+    const r = range(0x41, 0x43) // A, B, C
+    assert.equal(r, 'ABC')
+  })
+
+  it('returns a single character when start equals end', () => {
+    assert.equal(range(0x41, 0x41), 'A')
+  })
+
+  it('returns correct length for box-drawing range', () => {
+    const box = range(0x2500, 0x257F)
+    assert.equal(box.length, 128)
+  })
+})
+
+describe('pool', () => {
+  it('combines multiple ranges', () => {
+    const p = pool([0x41, 0x43], [0x61, 0x63]) // ABC + abc
+    assert.equal(p, 'ABCabc')
+  })
+
+  it('returns empty string for no ranges', () => {
+    assert.equal(pool(), '')
+  })
+})
+
+describe('preset pools', () => {
+  it('GLYPHS_BOX has 128 characters', () => {
+    assert.equal(GLYPHS_BOX.length, 128)
+  })
+
+  it('GLYPHS_BLOCK has 32 characters', () => {
+    assert.equal(GLYPHS_BLOCK.length, 32)
+  })
+
+  it('GLYPHS_BRAILLE has 256 characters', () => {
+    assert.equal(GLYPHS_BRAILLE.length, 256)
+  })
+
+  it('GLYPHS_GEOMETRIC has 96 characters', () => {
+    assert.equal(GLYPHS_GEOMETRIC.length, 96)
+  })
+
+  it('preset pools work with noise()', () => {
+    const result = noise('hello', 0, GLYPHS_BOX)
+    for (const ch of result) {
+      assert.ok(GLYPHS_BOX.includes(ch), `"${ch}" not in GLYPHS_BOX`)
+    }
+  })
+
+  it('preset pools work with fill()', () => {
+    const result = fill(50, GLYPHS_BRAILLE)
+    for (const ch of result) {
+      assert.ok(GLYPHS_BRAILLE.includes(ch), `"${ch}" not in GLYPHS_BRAILLE`)
     }
   })
 })
