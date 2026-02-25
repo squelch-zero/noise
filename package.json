@@ -18,6 +18,7 @@
   "scripts": {
     "build": "tsc",
     "test": "node --test dist/index.test.js",
+    "prepare": "tsc",
     "prepublishOnly": "tsc"
   },
   "keywords": [
