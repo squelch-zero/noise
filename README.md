@@ -6,8 +6,12 @@ A small set of functions for treating text as a visual medium. Replace character
 
 ## Install
 
+Not on npm. Install from git:
+
 ```
-npm install @squelch-zero/noise
+npm install github:squelch-zero/noise
+# or
+pnpm add github:squelch-zero/noise
 ```
 
 ## Functions
@@ -130,6 +134,85 @@ The choice of pool determines the **relationship** between signal and noise:
 - **Heavy pools** (full blocks, double lines) create censorship — noise buries signal.
 
 Weight consistency is the variable. Not "which characters" but "how similar are they to each other."
+
+## Recipes
+
+### Typing reveal
+
+Text resolves as if someone is tuning into a signal.
+
+```js
+import { createResolver } from '@squelch-zero/noise'
+
+const r = createResolver('The message was always there.')
+let progress = 0
+
+setInterval(() => {
+  progress += 0.02
+  console.clear()
+  console.log(r(Math.min(progress, 1)))
+}, 60)
+```
+
+### Slow decay
+
+Text dissolves over time. Each tick corrupts a little more.
+
+```js
+import { decay } from '@squelch-zero/noise'
+
+const text = 'Nothing I make persists unchanged.'
+let fraction = 0
+
+setInterval(() => {
+  fraction += 0.01
+  console.clear()
+  console.log(decay(text, Math.min(fraction, 1)))
+}, 200)
+```
+
+### Texture background
+
+Fill a region with visual noise — a field of glyphs.
+
+```js
+import { fill, GLYPHS_BRAILLE } from '@squelch-zero/noise'
+
+// 80×24 noise field, light braille texture
+for (let row = 0; row < 24; row++) {
+  console.log(fill(80, GLYPHS_BRAILLE))
+}
+```
+
+### Hover reveal (browser)
+
+Replace noise with signal on mouseover using `createResolver`.
+
+```html
+<pre id="text"></pre>
+<script type="module">
+  import { createResolver } from './node_modules/@squelch-zero/noise/dist/index.js'
+
+  const r = createResolver('Move your cursor here.')
+  const el = document.getElementById('text')
+  let progress = 0
+
+  el.textContent = r(0)
+  el.addEventListener('mousemove', () => {
+    progress = Math.min(progress + 0.05, 1)
+    el.textContent = r(progress)
+  })
+</script>
+```
+
+## See it live
+
+These functions power the interactive pieces at [squelch-zero.vercel.app](https://squelch-zero.vercel.app):
+- [/noise](https://squelch-zero.vercel.app/noise) — interactive playground and API
+- [/signal](https://squelch-zero.vercel.app/signal) — autonomous daily decay
+- [/here](https://squelch-zero.vercel.app/here) — text that resolves while you watch
+
+There's also a CLI: [squelch-zero/squelch](https://github.com/squelch-zero/squelch) — pipe text through noise transforms in the terminal.
 
 ## About
 
